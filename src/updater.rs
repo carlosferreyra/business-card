@@ -45,7 +45,7 @@ fn update(builder: &mut UpdateBuilder) -> anyhow::Result<Option<String>> {
     Ok(status.is_updated().then_some(version))
 }
 
-fn take_restart_marker(args: &mut Vec<OsString>) -> bool {
+pub fn take_restart_marker(args: &mut Vec<OsString>) -> bool {
     if let Some(index) = args.iter().skip(1).position(|arg| arg == RESTART_MARKER) {
         args.remove(index + 1);
         true
@@ -54,10 +54,7 @@ fn take_restart_marker(args: &mut Vec<OsString>) -> bool {
     }
 }
 
-pub fn check_and_restart(args: &mut Vec<OsString>) {
-    if take_restart_marker(args) {
-        return;
-    }
+pub fn check_and_restart(args: &[OsString]) {
     match update(&mut configuration()) {
         Ok(Some(_)) => {
             let restarted_args = args
