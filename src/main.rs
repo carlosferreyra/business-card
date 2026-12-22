@@ -117,16 +117,20 @@ struct ProjectConfig {
 // --- Main Logic ---
 
 fn main() {
-    let mut args = std::env::args_os().collect();
-    updater::check_and_restart(&mut args);
-    if let Err(error) = run(args) {
+    let mut args: Vec<_> = std::env::args_os().collect();
+    let restarted = updater::take_restart_marker(&mut args);
+    // Exits here for --help, --version and usage errors, before any network access.
+    let cli = Cli::parse_from(&args);
+    if !restarted && cli.open.is_none() {
+        updater::check_and_restart(&args);
+    }
+    if let Err(error) = run(cli) {
         eprintln!("❌ {error}");
         std::process::exit(1);
     }
 }
 
-fn run(args: Vec<std::ffi::OsString>) -> Result<()> {
-    let cli = Cli::parse_from(args);
+fn run(cli: Cli) -> Result<()> {
     let config = load_config()?;
 
     if let Some(target_id) = cli.open {

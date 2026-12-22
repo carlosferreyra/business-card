@@ -139,8 +139,8 @@ The wrappers install the latest prebuilt executable when it is missing or predat
 support (1.2.17). Cargo and Rust are not required. A newer installed binary is never downgraded to
 match an older wrapper.
 
-The Rust executable checks the latest stable GitHub release on every invocation, including
-`--version`, `--help`, and `--open`. Checks have a 1.5-second request timeout; downloads have a
+The Rust executable checks the latest stable GitHub release each time it shows the card.
+`--version`, `--help`, and `--open` skip the check. Checks have a 1.5-second request timeout; downloads have a
 30-second request timeout. New releases are verified against `sha256.sum`, installed automatically,
 and restarted with the original arguments. There is no confirmation prompt or interval cache.
 Update notices go to stderr. If a check, download, verification, or installation fails, the existing
