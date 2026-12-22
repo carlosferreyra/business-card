@@ -4,6 +4,12 @@ on:
   workflow_run:
     workflows: [Release]
     types: [completed]
+  # Recovery: publish the wrapper for an existing tag whose GitHub release is live.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag, for example v1.2.18
+        required: true
 
 permissions:
   # CRITICAL: Required for PyPI Trusted Publishing (OIDC)
@@ -14,9 +20,10 @@ jobs:
   publish-pypi:
     name: Build and publish PyPI wrapper
     if: >-
-      github.event.workflow_run.conclusion == 'success' &&
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
-      github.event.workflow_run.head_repository.full_name == github.repository
+      github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     # Ensure this matches the "Environment" name in your PyPI project settings
     environment: pypi
@@ -25,7 +32,7 @@ jobs:
       - name: Checkout released commit
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.event.workflow_run.head_sha }}
 
       - name: Verify published release matches this commit
         env:

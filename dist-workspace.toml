@@ -17,3 +17,7 @@ pr-run-mode = "plan"
 install-path = "CARGO_HOME"
 # Whether to install an updater program
 install-updater = true
+
+# dist 0.30.3 defaults to macos-14, which GitHub no longer provides
+[dist.github-custom-runners]
+aarch64-apple-darwin = "macos-15"
