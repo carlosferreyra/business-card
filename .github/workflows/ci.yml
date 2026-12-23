@@ -13,6 +13,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # macOS still runs but isn't a required check (since 2026-12-23), because
+        # GitHub's Mac runner shortages were blocking merges. A pull request can
+        # merge with macOS failing, so check this job first if a Mac bug shows up.
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
